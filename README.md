@@ -1,56 +1,109 @@
-# Welcome to your Expo app 👋
+# Scoreline – Sports Discovery App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+**Course:** IN3210 – Mobile Applications Development  
+**Assignment:** Assignment 2 – Build Your Own Discovery App  
+**Student Index:** 234039N  
+**Assigned Domain:** Sports  
+**Mandatory Twist:** Share & Deep Link (`scoreline://`)
 
-## Get started
+## Overview
+Scoreline is a cross-platform React Native (Expo) mobile application built with TypeScript that lets users sign in, discover sports teams, leagues, and players from TheSportsDB, save favourites persistently, and share or open deep links directly to any item's Details screen.
 
-1. Install dependencies
+## Features
+- **Authentication:** Login and simulated registration via DummyJSON, validated with React Hook Form + Zod.
+- **Sports Discovery:** Browse and search Teams, Leagues, and Players from TheSportsDB V1 API using RTK Query.
+- **Details Screen:** Fetches item details by `id` and `type`, displays metadata, overview, favourite toggle, and native Share button.
+- **Persistent Favourites:** Managed with Redux Toolkit and persisted to `AsyncStorage` across app restarts.
+- **Share & Deep Link:** Custom URL scheme `scoreline://` (`scoreline://item/team/133604`, `scoreline://item/league/4328`, `scoreline://item/player/<id>`). Unauthenticated deep links are queued and opened automatically after login.
 
-   ```bash
-   npm install
-   ```
+## Technologies
+- React Native & Expo (`~58.1.2`)
+- TypeScript (`strict: true`)
+- React Navigation (Native Stack & Bottom Tabs)
+- Redux Toolkit & RTK Query
+- React Hook Form & Zod
+- Expo SecureStore (Android/iOS) & AsyncStorage
+- Feather Icons (`@expo/vector-icons`)
+- Jest
 
-2. Start the app
+## Installation & Running
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```powershell
+npm install
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+### Web Development
+```powershell
+npx expo start --web --clear
+```
 
-### Other setup steps
+### Native Development (Android / iOS)
+```powershell
+npx expo run:android
+# or
+npx expo start --dev-client --clear
+```
+See [NATIVE_TEST_GUIDE.md](NATIVE_TEST_GUIDE.md) for full Android setup and deep-link testing steps.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Demo Credentials & Registration Limitation
+- **Demo Username:** `emilys`
+- **Demo Password:** `emilyspass`
+- **Simulated Registration:** `RegisterScreen` calls `POST https://dummyjson.com/users/add`. DummyJSON registration is simulated and does not permanently store new users in a database, so newly registered accounts cannot be used to log in afterwards.
 
-## Learn more
+## API Information
+- **Sports Data:** TheSportsDB V1 Public API (`https://www.thesportsdb.com/api/v1/json/123/`)
+- **Authentication:** DummyJSON (`https://dummyjson.com/auth/login` and `https://dummyjson.com/users/add`)
 
-To learn more about developing your project with Expo, look at the following resources:
+## Architecture & Folder Structure
+```text
+Scoreline/
+├── app/config/appConfig.ts
+├── docs/screenshots/
+├── src/
+│   ├── api/            # RTK Query baseApi, sportsApi, authApi
+│   ├── components/     # Reusable UI (SportCard, SearchBar, LoadingView, ErrorView, EmptyView)
+│   ├── features/       # auth, home, details, favourites, sharing
+│   ├── hooks/          # Typed Redux hooks
+│   ├── navigation/     # RootNavigator, AuthNavigator, MainTabNavigator, HomeStackNavigator, linking
+│   ├── services/       # secureStorage.ts, favouriteStorage.ts
+│   ├── store/          # Redux store
+│   ├── theme/          # colors, spacing, typography
+│   ├── types/          # TypeScript interfaces
+│   └── utils/          # Zod validation schemas
+└── __tests__/          # Jest unit tests
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## State Management & Storage
+- **Redux Toolkit & RTK Query:** Manages `auth` state (session, user, `pendingDeepLink`), `favourites` state (add, remove, toggle, duplicate prevention), and TheSportsDB API caching.
+- **Expo SecureStore (Android & iOS):** Stores the authentication token and user profile securely on native devices (never stored in AsyncStorage).
+- **Web In-Memory Session:** Because `expo-secure-store` is not supported in web browsers, web development uses a temporary in-memory session; refreshing the browser clears the session and requires logging in again.
+- **AsyncStorage:** Stores the user's saved favourites list across app restarts.
 
-## Join the community
+## Testing & Quality Commands
+```powershell
+npx tsc --noEmit
+npx expo lint
+npm test -- --runInBand
+```
 
-Join our community of developers creating universal apps.
+## Deep-Link Testing
+```powershell
+npx uri-scheme open "scoreline://item/team/133604" --android
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Known Limitations
+- Web authentication uses an in-memory session (lost on browser refresh).
+- DummyJSON registration is simulated and does not persist new users.
+- Custom URL scheme (`scoreline://`) requires a native development build rather than Expo Go.
+
+## Screenshots
+- **Login:** ![Login Screen](docs/screenshots/login.png)
+- **Home:** ![Home Screen](docs/screenshots/home.png)
+- **Details:** ![Details Screen](docs/screenshots/details.png)
+- **Favourites:** ![Favourites Screen](docs/screenshots/favourites.png)
+- **Share & Deep Link:** ![Share & Deep Link](docs/screenshots/share-deep-link.png)
+
+## Key Architectural Decisions
+1. **Passing only `id` and `type` to Details:** Instead of passing full objects through navigation params, `DetailsScreen` receives `{ id, type }` and fetches fresh data via RTK Query. This keeps navigation params serializable and ensures deep links work identically to in-app taps.
+2. **Separating SecureStore and AsyncStorage:** Authentication tokens are sensitive credentials, so they are stored exclusively in `expo-secure-store` on native (with an in-memory fallback on web), while non-sensitive favourites are stored in `AsyncStorage`.
+3. **Pending Deep Link Queue:** If a user opens a `scoreline://item/...` link while logged out, `RootNavigator` saves it in Redux (`pendingDeepLink`), shows the login flow, and navigates to the requested `Details` screen immediately after login.
